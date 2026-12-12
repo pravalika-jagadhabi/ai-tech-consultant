@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Meeting to Scope</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--card:#f4f4f2;--ac:#2a5bd7;--bad:#b42318;--ok:#067647;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--mut:#9a9a9a;--card:#222;--ac:#7aa2ff;--bad:#f97066;--ok:#47cd89;--warn:#fbbf24}}
+body{font:15px system-ui;background:var(--bg);color:var(--fg);max-width:1000px;margin:0 auto;padding:16px}
+textarea,input,select{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--fg);font:14px system-ui;margin:3px 0}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer;margin:4px 4px 4px 0}button.r{background:var(--bad)}
+.card{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border-bottom:1px solid #8884;padding:5px 8px;text-align:left;font-size:13px}
+.t{font-size:12px;padding:1px 7px;border-radius:9px;background:#8883}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}pre{white-space:pre-wrap;font:13px/1.45 system-ui}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}@media(max-width:700px){.row{grid-template-columns:1fr}}
+</style>
+<h2>Meeting to Scope <small id=h class=t></small></h2>
+<div class=card><div class=row><input id=pn placeholder="Project name" value="Lopez Outdoor Gear"><input id=lb placeholder="Meeting label (A, B, C…)" value="A"><input id=dt type=date value="2026-12-01"></div>
+<textarea id=tx rows=7 placeholder="Paste transcript: [00:12] Maria (Client): …"></textarea>
+<button onclick=submitMeeting()>Generate scope, estimate, proposal</button><span id=msg></span><small class=t>pid <span id=pid>–</span></small></div>
+<div id=out></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let P=null,V=null;
+const J=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j};
+fetch('/health').then(r=>r.json()).then(h=>$('h').textContent=h.llm+' · KB '+h.knowledge_brain).catch(()=>$('h').textContent='service unavailable');
+async function submitMeeting(){$('msg').textContent=' working…';try{
+ if(!P)P=(await J('/projects','POST',{name:$('pn').value})).id;$('pid').textContent=P;
+ V=(await J(`/projects/${P}/meetings`,'POST',{label:$('lb').value,meeting_date:$('dt').value,text:$('tx').value})).version_id;$('msg').textContent='';render()}catch(e){$('msg').innerHTML='<span class=bad> '+esc(e.message)+'</span>'}}
+async function render(){const v=await J('/versions/'+V),d=v.draft;const k=f=>f?`<span class="t ${f.klass.startsWith('existing')?'ok':'warn'}">${f.klass.replace(/_/g,' ')}${f.verify_with_expert?' · verify with expert':''}</span>`:'';
+ let h=`<div class=card><b>Version ${v.n}</b> <span class=t>${v.status}${v.approved_by?' by '+esc(v.approved_by):''}</span> <span class=t>${d.mode}</span>
+ <button onclick=approve()>Approve</button><button class=r onclick=send()>Send to client</button><span id=am></span></div>`;
+ if(d.review_issues.length)h+=`<div class=card><b class=bad>Review issues</b><br>${d.review_issues.map(esc).join('<br>')}</div>`;
+ if(d.change_report){const c=d.change_report;h+=`<div class=card><b>Changes vs approved v${c.baseline_version}</b><br>${esc(c.summary)}<br>Added: ${c.added.join(', ')||'–'} · Modified: ${c.modified.join(', ')||'–'} · Removed: ${c.removed.join(', ')||'–'}<br><b class=warn>Quote extra:</b> ${c.out_of_scope.join(', ')||'–'}${c.deadline_change?'<br>Deadline: '+esc(c.deadline_change):''}</div>`}
+ h+=`<div class=card><b>Requirements</b><table><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Feasibility (from Knowledge Brain)</th><th>Change</th><th>Evidence</th></tr>`+d.requirements.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${r.status}/${r.priority}</td><td>${k(r.feasibility)}</td><td>${r.change}</td><td><small>${r.evidence.slice(0,1).map(e=>esc(e.meeting+' '+e.ts+': “'+e.quote.slice(0,70)+'”')).join('')}</small></td></tr>`).join('')+'</table></div>';
+ h+=`<div class=card><b>Estimate</b> <small>${d.totals.expected} h expected · ${d.totals.total_with_contingency} h with contingency · ~${d.totals.weeks} weeks</small><table><tr><th>Req</th><th>Task</th><th>Low</th><th>Likely</th><th>High</th></tr>`+d.tasks.map(t=>`<tr><td>${t.req_id}</td><td>${esc(t.name)}</td><td>${t.low}</td><td>${t.likely}</td><td>${t.high}</td></tr>`).join('')+'</table></div>';
+ h+=`<div class=card><b>Scope of work</b><pre>${esc(d.scope_md)}</pre></div><div class=card><b>Proposal</b><pre>${esc(d.proposal_md)}</pre></div>`;$('out').innerHTML=h}
+async function approve(){const n=prompt('Reviewer name');if(!n)return;try{await J(`/versions/${V}/approve`,'POST',{reviewer:n});render()}catch(e){$('am').innerHTML=esc(e.message)}}
+async function send(){try{await J(`/versions/${V}/send`,'POST');$('am').innerHTML=' <b class=ok>sent (simulated)</b>';render()}catch(e){$('am').innerHTML=' <b class=bad>'+esc(e.message)+'</b>'}}
+</script>

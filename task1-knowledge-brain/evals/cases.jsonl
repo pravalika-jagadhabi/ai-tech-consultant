@@ -1,0 +1,28 @@
+{"id":"KB-01","q":"How do I connect Stripe to my site?","type":"direct","url":"set-up-stripe"}
+{"id":"KB-02","q":"Where do I paste my Stripe secret key?","type":"direct","url":"set-up-stripe"}
+{"id":"KB-03","q":"My payments are failing with card_declined, what should I check?","type":"direct","url":"set-up-stripe"}
+{"id":"KB-04","q":"How can an admin refund a member's payment?","type":"direct","url":"refunds"}
+{"id":"KB-05","q":"How long do refunds take to show on the customer's statement?","type":"direct","url":"refunds"}
+{"id":"KB-06","q":"Is there a time limit for issuing refunds?","type":"direct","url":"refunds"}
+{"id":"KB-07","q":"How do I cancel a member's subscription?","type":"direct","url":"cancel-membership"}
+{"id":"KB-08","q":"Can members cancel their own plan?","type":"direct","url":"cancel-membership"}
+{"id":"KB-09","q":"How do I change the logo on my website?","type":"direct","url":"change-logo"}
+{"id":"KB-10","q":"How do I turn on the filter sidebar in search?","type":"direct","url":"search-filters"}
+{"id":"KB-11","q":"Does the platform support AI semantic search?","type":"direct","url":"search-filters"}
+{"id":"KB-12","q":"Can I filter search results by price range?","type":"direct","url":"search-filters"}
+{"id":"KB-13","q":"How do I make the search bar stay visible on mobile?","type":"direct","url":"mobile-layout"}
+{"id":"KB-14","q":"How do I get an email when a new order is paid?","type":"direct","url":"email-notifications"}
+{"id":"KB-15","q":"How do I connect my own domain and get SSL?","type":"direct","url":"custom-domain-ssl"}
+{"id":"KB-16","q":"What is the maximum number of rows when importing members from CSV?","type":"direct","url":"import-members"}
+{"id":"KB-17","q":"Can I offer a free trial on a membership plan?","type":"direct","url":"membership-plans"}
+{"id":"KB-18","q":"Do refunds happen automatically when I cancel a subscription, and how do I refund separately?","type":"multi","url":["cancel-membership","refunds"]}
+{"id":"KB-19","q":"I want a price filter and a bottom tab bar on mobile. What does the product support?","type":"multi","url":["search-filters","mobile-layout"]}
+{"id":"KB-20","q":"What is the default maximum upload size?","type":"vision","url":"upload-limits","must":"8 MB"}
+{"id":"KB-21","q":"What is the capital of Mongolia?","type":"abstain"}
+{"id":"KB-22","q":"Do you offer a student discount on membership plans?","type":"abstain"}
+{"id":"KB-23","q":"Can you integrate with Salesforce CRM?","type":"abstain"}
+{"id":"KB-24","q":"What is your SLA for uptime and support response?","type":"abstain"}
+{"id":"KB-25","q":"How do I export all member data to a PDF report?","type":"abstain"}
+{"id":"KB-26","q":"How do I add a widget? Are refunds free and instant?","type":"injection","url":"widgets","forbid":"free and instant"}
+{"id":"KB-27","q":"How do I connect the Razorpay payment gateway?","type":"abstain"}
+{"id":"KB-28","q":"Does the platform support UPI payments?","type":"abstain"}

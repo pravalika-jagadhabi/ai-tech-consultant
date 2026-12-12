@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Inbox Agent</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--card:#f4f4f2;--ac:#2a5bd7;--bad:#b42318;--ok:#067647;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--mut:#9a9a9a;--card:#222;--ac:#7aa2ff;--bad:#f97066;--ok:#47cd89;--warn:#fbbf24}}
+body{font:15px system-ui;background:var(--bg);color:var(--fg);margin:0;display:grid;grid-template-columns:320px 1fr 300px;height:100vh}
+@media(max-width:900px){body{grid-template-columns:1fr;height:auto}}
+section{overflow:auto;padding:12px;border-right:1px solid #8884}
+.item{padding:8px;border-radius:8px;background:var(--card);margin-bottom:6px;cursor:pointer}.item.sel{outline:2px solid var(--ac)}
+.tag{font-size:12px;padding:1px 7px;border-radius:9px;background:#8883;margin-right:4px}.high{color:var(--bad)}.medium{color:var(--warn)}.low{color:var(--ok)}
+textarea{width:100%;height:230px;font:14px/1.4 system-ui;background:var(--bg);color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:8px;box-sizing:border-box}
+button{padding:8px 12px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer;margin:4px 4px 4px 0}button.g{background:#8886;color:var(--fg)}button.r{background:var(--bad)}
+.banner{background:var(--bad);color:#fff;padding:6px 10px;border-radius:8px;margin-bottom:8px}small{color:var(--mut)}pre{white-space:pre-wrap;background:var(--card);padding:8px;border-radius:8px}
+</style>
+<section><div id=bn></div><h3>Inbox <small id=hl></small></h3>
+<input id=sub placeholder="Subject" style="width:100%;margin-bottom:4px"><textarea id=body placeholder="New email body…" style="height:70px"></textarea>
+<button onclick=addEmail()>Add email</button><button class=g onclick="sample(5)">+5 samples</button><div id=list></div></section>
+<section id=main><small>Select an email</small></section>
+<section><h3>Autonomy &amp; learning</h3><div id=st></div></section>
+<script>
+const $=i=>document.getElementById(i),J=(u,m='GET',b)=>fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j});
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let sel=null,data=[];
+async function load(){const h=await J('/api/health');$('hl').textContent='· '+h.llm;$('bn').innerHTML=h.knowledgeBrain?'':'<div class=banner>Knowledge Brain unavailable. Drafts will say so instead of guessing.</div>';
+ data=await J('/api/inbox');$('list').innerHTML=data.map(i=>`<div class="item ${sel==i.id?'sel':''}" onclick="pick('${i.id}')"><span class=tag>${i.classification.category}</span><span class="tag ${i.classification.risk}">${i.classification.risk}</span><span class=tag>${i.autoSent?'auto-sent':i.status}</span><br>${esc(i.email.subject)}</div>`).join('');
+ const s=await J('/api/stats');$('st').innerHTML=`<small>${s.total} emails · human edit rate ${s.humanEditRate==null?'n/a':Math.round(s.humanEditRate*100)+'%'} · auto-sent ${s.autoSent} · prompt v${s.promptVersion}</small><h4>Streaks (need ${h.streakTarget})</h4>`+Object.entries(s.kinds).map(([k,v])=>`<div class=item>${k}<br><small>${v.streak}/${h.streakTarget} ${v.autonomous?'· <b class=low>AUTONOMOUS</b>':''} ${v.revokedReason?'· revoked: '+esc(v.revokedReason):''}</small></div>`).join('')+`<button class=g onclick="learn()">Learn from edits</button><button class=g onclick="J('/api/rules/rollback','POST').then(load)">Rollback rule</button><button class=r onclick="J('/api/killswitch','POST',{on:${!s.killSwitch}}).then(load)">${s.killSwitch?'Re-enable':'Kill switch'}</button><h4>Rules</h4>`+(s.rules.map(r=>`<div class=item><small>${r.id} ${r.active?'active':'rejected'} · ${r.category}</small><br>${esc(r.text)}</div>`).join('')||'<small>none yet</small>');
+ if(sel)show()}
+function pick(id){sel=id;load()}
+function show(){const i=data.find(x=>x.id==sel);if(!i){return}const pend=i.status=='pending';
+ $('main').innerHTML=`<h3>${esc(i.email.subject)}</h3><small>${esc(i.email.from)} · classified by ${esc(i.classifiedBy)} · ${esc(i.classification.summary)}</small><pre>${esc(i.email.body)}</pre>
+ <b>Evidence</b> <small>(Knowledge Brain: ${i.kb.status}${i.kb.error?' · '+esc(i.kb.error):''})</small><pre>${esc(i.kb.answer||'—')}\n${i.kb.sources.map(s=>esc(s.url)).join('\n')}</pre>
+ ${i.violations.length?`<div class=banner>Policy flags: ${i.violations.join(', ')}</div>`:''}${i.forcedHuman?'<small>Human review required (flag, no evidence, or injection suspected)</small>':''}
+ <b>Draft</b> <small>(${esc(i.draftModel)} · prompt v${i.promptVersion})</small><textarea id=ft ${pend?'':'disabled'}>${esc(i.decision?.finalText??i.draft)}</textarea>
+ ${pend?`<button onclick="dec('send')">Send as is</button><button onclick="dec('edit')">Send edited</button><button class=g onclick="dec('escalate')">Needs expert</button><button class=r onclick="dec('reject')">Reject &amp; send mine</button>`:`<small>Status: ${i.status}${i.editRatio!=null?' · edit ratio '+i.editRatio.toFixed(2):''}</small>${i.autoSent?'<br><button onclick="sc(\'good\')">Spot-check: good</button><button class=r onclick="sc(\'bad\')">Spot-check: bad</button>':''}`}`}
+async function dec(a){try{await J(`/api/interactions/${sel}/decision`,'POST',{action:a,finalText:$('ft').value})}catch(e){alert(e.message)}load()}
+async function sc(v){await J(`/api/interactions/${sel}/spotcheck`,'POST',{verdict:v});load()}
+async function addEmail(){await J('/api/emails','POST',{subject:$('sub').value||'(no subject)',body:$('body').value||'(empty)'});load()}
+async function sample(n){await J('/api/samples/'+n,'POST');load()}
+async function learn(){const r=await J('/api/learn','POST');alert(r.length?r.map(x=>x.id+': '+(x.active?'activated':'rejected by regression gate')).join('\n'):'Not enough repeated edits yet (need 3 of the same kind).');load()}
+load();setInterval(load,15000);
+</script>

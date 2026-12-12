@@ -1,0 +1,9 @@
+.env
+.run/
+node_modules/
+__pycache__/
+*.sqlite3*
+*.pyc
+.pytest_cache/
+task2-inbox-agent/data/state.json
+task1-knowledge-brain/evals/escalated_cases.jsonl

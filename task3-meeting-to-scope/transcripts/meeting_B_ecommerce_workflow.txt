@@ -1,0 +1,11 @@
+[00:04] Priya (Consultant): Hi Raj, let's talk about the online shop for Spice Route Foods.
+[00:11] Raj (Client): Thanks. Checkout is our biggest problem. People abandon it. I want a one-page checkout with fewer steps.
+[00:35] Priya (Consultant): How many steps today?
+[00:40] Raj (Client): Five. It should be two at most. That has to happen.
+[01:02] Priya (Consultant): Understood. What about payments?
+[01:08] Raj (Client): We need Razorpay for Indian cards and UPI. We don't have a Razorpay account yet, I'm not sure how long that takes.
+[01:40] Priya (Consultant): And notifications?
+[01:46] Raj (Client): I want an email whenever a new order is paid, to me and to the kitchen manager. And customers should get a receipt.
+[02:15] Priya (Consultant): Any deadline?
+[02:20] Raj (Client): We need it live by March 15 because of the festival season.
+[02:41] Priya (Consultant): Thanks Raj, I'll come back with a scope.

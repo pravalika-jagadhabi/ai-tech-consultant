@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Knowledge Brain</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--card:#f6f6f4;--ac:#2a5bd7;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--mut:#9a9a9a;--card:#222;--ac:#7aa2ff;--warn:#fbbf24}}
+body{font:16px system-ui;background:var(--bg);color:var(--fg);max-width:820px;margin:0 auto;padding:16px}
+.row{display:flex;gap:8px}input{flex:1;padding:10px;font-size:16px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--fg)}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:16px;cursor:pointer}
+.card{background:var(--card);border-radius:10px;padding:12px 14px;margin:12px 0;white-space:pre-wrap}
+.warn{border-left:4px solid var(--warn)}small{color:var(--mut)}a{color:var(--ac)}img{max-width:100%;border-radius:6px}
+</style>
+<h2>Knowledge Brain <small id=h></small></h2>
+<div class=row><input id=q placeholder="Ask about the product…" autofocus><button id=b>Ask</button></div>
+<div id=out></div><h3>Open expert tasks</h3><div id=esc></div>
+<script>
+const $=id=>document.getElementById(id);
+async function health(){try{const r=await (await fetch('/health')).json();$('h').textContent=`· ${r.llm} · ${r.pages_done} pages · ${r.chunks} chunks`}catch{$('h').textContent='· service unavailable'}}
+async function ask(){const q=$('q').value.trim();if(!q)return;$('out').innerHTML='<div class=card>Thinking…</div>';
+ let r;try{r=await fetch('/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,requester:'chat-ui'})});
+ if(!r.ok)throw new Error(r.status);r=await r.json()}catch(e){$('out').innerHTML='<div class="card warn">Knowledge service unavailable ('+e.message+')</div>';return}
+ const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ let h=`<div class="card ${r.status!='answered'?'warn':''}">${esc(r.answer)}<br><small>status: ${r.status} · confidence: ${r.confidence} · ${r.latency_ms} ms · ${r.model||''}</small></div>`;
+ if(r.sources.length)h+='<div class=card><b>Sources</b><br>'+r.sources.map(s=>`<a href="${esc(s.url)}" target=_blank>${esc(s.title||s.url)}</a> <small>${esc(s.section||'')}${s.from_expert?' · expert-verified':''}</small>`).join('<br>')+'</div>';
+ if(r.images.length)h+='<div class=card><b>Screenshots used</b><br>'+r.images.map(i=>`<a href="${esc(i.image_url)}" target=_blank>${esc(i.image_url)}</a><br><small>${esc(i.description)}</small>`).join('<br>')+'</div>';
+ if(r.escalation_id)h+=`<div class="card warn">I don't know this one. A human expert task (#${r.escalation_id}) was created; once answered and approved, I will know it.</div>`;
+ $('out').innerHTML=h;loadEsc()}
+async function loadEsc(){const l=await (await fetch('/escalations?status=open')).json();
+ $('esc').innerHTML=l.length?l.map(e=>`<div class=card>#${e.id} ${e.question}<br><input id=a${e.id} placeholder="Expert answer"> <button onclick="res(${e.id})">Answer &amp; approve</button></div>`).join(''):'<small>none</small>'}
+async function res(id){const a=$('a'+id).value;if(!a)return;const j={'content-type':'application/json'};
+ await fetch(`/escalations/${id}/resolve`,{method:'POST',headers:j,body:JSON.stringify({answer:a,expert:'ui-expert'})});
+ await fetch(`/escalations/${id}/approve`,{method:'POST',headers:j,body:JSON.stringify({reviewer:'ui-reviewer'})});loadEsc();health()}
+$('b').onclick=ask;$('q').onkeydown=e=>{if(e.key=='Enter')ask()};health();loadEsc();
+</script>

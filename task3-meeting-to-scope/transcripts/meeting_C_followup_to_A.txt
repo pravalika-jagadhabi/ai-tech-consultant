@@ -1,0 +1,10 @@
+[00:03] Sam (Consultant): Maria, thanks for the quick follow-up call. What has changed since we last spoke?
+[00:10] Maria (Client): A few things. Actually, let's drop the bottom tab bar idea. We'll keep the current menu, our staff prefer it.
+[00:34] Sam (Consultant): Okay, bottom tab bar removed. And the filters?
+[00:40] Maria (Client): The filters are the same, category and size. But the price filter should be a slider instead of fixed ranges, and it has to show euros as well.
+[01:10] Sam (Consultant): Noted. Anything about AI search?
+[01:15] Maria (Client): Forget the AI search for now. We'll revisit it later.
+[01:30] Sam (Consultant): Anything new?
+[01:35] Maria (Client): Yes, we also need a Spanish version of the site. A lot of our new customers are in Spain.
+[02:05] Sam (Consultant): And timing?
+[02:10] Maria (Client): The sale moved up. We now need it live in 4 weeks.

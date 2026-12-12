@@ -1,0 +1,25 @@
+id,description,passed,detail,latency_ms
+SC-01,A: extracts all 6 expected requirement topics (recall),True,"found ['ai_search', 'mobile_menu', 'mobile_search_bar', 'price_filter', 'search_filters', 'search_quality']",117
+SC-02,A: no extra topics beyond the 6 expected (precision),True,extra [],108
+SC-03,"B: extracts checkout, payment, notifications",True,"['checkout', 'order_notifications', 'payment_integration']",70
+SC-04,"A: deadline 6 weeks and budget $5,000 captured",True,"{('deadline', '6 weeks'), ('budget', '$5,000')}",109
+SC-05,B: calendar deadline captured,True,"{('deadline', 'March 15')}",70
+SC-06,A: price filter is must-have; AI search is unclear (hedged),True,must/unclear,109
+SC-07,B: checkout is must-have; Razorpay payment is unclear,True,must/unclear,71
+SC-08,every evidence quote exists verbatim in its transcript turn,True,bad [],109
+SC-09,"feasibility: enabling search filters is an existing configuration, not custom work",True,existing_configuration,120
+SC-10,feasibility: AI search is NOT 'existing configuration' (docs say no built-in AI),True,existing_with_limitation,109
+SC-11,feasibility: price filter flagged as limitation (needs extra work),True,existing_with_limitation,117
+SC-12,feasibility: order notifications is a plain setting,True,existing_configuration,62
+SC-13,feasibility: Razorpay is NOT matched to the Stripe article; flagged for expert verification,True,potential_custom_development verify=True,70
+SC-14,knowledge service down: no capability is invented (needs_clarification),True,{'needs_clarification'},4
+SC-15,"estimates: config items cheap (<= 6 h expected), custom items >= 20 h (sanity band)",True,"notif 3.1 h, checkout 36.3 h",62
+SC-16,totals: task hours add up; contingency applied; review finds no inconsistencies,True,issues [],113
+SC-17,"unclear AI search gets discovery only, not a full build estimate",True,['discovery'],108
+SC-18,proposal never states a price when no hourly rate is configured,True,ok,131
+SC-19,"follow-up: detects 1 added (Spanish), 1 modified (price), 2 removed (AI, bottom tab), 3 unchanged",True,"1 added, 1 modified, 2 removed, 3 unchanged; 1 to quote extra; net +30.1 h",167
+SC-20,follow-up: new Spanish request flagged out-of-scope (quote extra); removals are not,True,['REQ-007'],148
+SC-21,follow-up: deadline change 6 weeks -> 4 weeks reported; removed items leave the estimate,True,6 weeks -> 4 weeks,149
+SC-22,unchanged requirements keep their ids and are not re-estimated,True,ids and tasks identical,149
+SC-23,approval gate: draft cannot be sent; approved can; follow-up needs an approved baseline,True,"blocked, blocked, then sent after approval",114
+SC-24,"long transcript (≈400 turns) is chunked, evidence ids stay valid, same requirement topics found",True,"397 turns, 10 chunks",121

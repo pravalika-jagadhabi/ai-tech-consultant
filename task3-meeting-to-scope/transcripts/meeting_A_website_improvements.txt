@@ -1,0 +1,17 @@
+[00:05] Sam (Consultant): Thanks for making time, Maria. Tell me what's going on with the website.
+[00:12] Maria (Client): Sure. Our search isn't great. Customers can't find the hiking boots they want, even when we definitely stock them.
+[00:31] Sam (Consultant): Can you give me an example of a search that fails?
+[00:38] Maria (Client): Somebody types "waterproof boots" and gets nothing, but we have forty waterproof boots. It's frustrating.
+[01:02] Sam (Consultant): Understood. What would a good outcome look like?
+[01:10] Maria (Client): We'd like filters for category and size on the search page. Customers should narrow things down quickly.
+[01:34] Sam (Consultant): Any other filters?
+[01:40] Maria (Client): Yes, a price range filter. That is a must, a lot of our shoppers are on a budget.
+[02:05] Sam (Consultant): Okay. Anything else on the search side?
+[02:11] Maria (Client): Maybe we could add some AI search too. I'm not sure what that means exactly, my nephew says everyone has it now.
+[02:30] Sam (Consultant): We'll come back to that. Tell me about mobile.
+[02:38] Maria (Client): Most of our traffic is phones. The menu is hard to use there. I want a bottom tab bar on mobile like the big shopping apps.
+[03:05] Sam (Consultant): Noted. Anything else for phones?
+[03:10] Maria (Client): I also want the search bar to stay visible when people scroll down on their phone.
+[03:30] Sam (Consultant): What about timing and budget?
+[03:36] Maria (Client): We need it live in 6 weeks, we have a big sale coming. Our budget is around $5,000.
+[03:58] Sam (Consultant): Thanks. I'll check what the platform already supports and send you a scope.

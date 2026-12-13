@@ -47,8 +47,8 @@ Routing: a **fast** model for vision descriptions and email triage; a **smart** 
 ## What breaks (known, measured or observed)
 1. **Everything below was verified offline only.** The Claude paths (vision, answer, drafting, extraction, estimation) are written and schema-validated but never executed.
 2. **Rule-based fallbacks were tuned on my own data.** Task 2's classifier and Task 3's extractor saw all my emails/transcripts while I wrote them. Their high scores are not evidence of generalisation. Hidden test emails will probably score lower in offline mode.
-3. **Offline answers are extractive** (best matching lines), so they are stiff and can include a neighbouring line.
-4. Task 2 picked the right help-center article for 19/28 emails (68%). Misses are mostly long, conversational or non-English emails (e.g. Spanish) and refund questions where wording differs from the article.
+3. **Offline answers are extractive** (best matching lines, in article order), so they are stiff, and in 3 of 17 direct cases they still cite a neighbouring unrelated article (see EVALS.md).
+4. Task 2 picked the right help-center article for 18/28 emails (64%). Misses are mostly long, conversational or non-English emails (e.g. Spanish) and refund questions where wording differs from the article.
 5. **The Task 1 corpus in the tests is synthetic** (12 invented articles), so search-mode comparisons tie and say nothing about the real 100s of articles.
 6. Image-only facts need the vision model; offline mode only has alt text (case KB-20 fails by design).
 7. Hour templates (config 1–3 h, custom 20–40 h…) are illustrative numbers, not calibrated on real past projects.

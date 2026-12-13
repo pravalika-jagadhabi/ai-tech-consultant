@@ -100,3 +100,10 @@ def test_unknown_brand_is_not_answered_from_a_neighbouring_article(svc):
     run(svc.ingest())
     assert svc.query("How do I connect the Razorpay payment gateway?", escalate=False)["status"] == "insufficient_evidence"
     assert svc.query("How do I connect the Stripe payment gateway?", escalate=False)["status"] == "answered"
+
+
+def test_answer_cites_only_articles_it_used_and_keeps_step_order(svc):
+    run(svc.ingest())
+    r = svc.query("How do I connect Stripe?", escalate=False)
+    assert [s["url"].split("/")[-1] for s in r["sources"]] == ["payments__set-up-stripe.html"]
+    assert r["answer"].index("Choose Stripe") < r["answer"].index("Publishable Key")

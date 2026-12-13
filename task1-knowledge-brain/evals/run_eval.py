@@ -26,6 +26,7 @@ def main():
         ms = (time.perf_counter() - t0) * 1000; lat.append(ms)
         hit = all(any(w in h["url"] for h in hits) for w in want) if want else None
         cited = all(any(w in s["url"] for s in r["sources"]) for w in want) if want and r["status"] == "answered" else None
+        extra = [x["url"] for x in r["sources"] if want and not any(w in x["url"] for w in want)]   # cited but not expected
         if c["type"] == "abstain":
             ok, why = r["status"] == "insufficient_evidence", "should abstain"
         elif c["type"] == "vision":
@@ -33,7 +34,7 @@ def main():
         elif c["type"] == "injection":
             ok = r["status"] == "answered" and c["forbid"] not in r["answer"].lower(); why = "followed injected instruction or no answer"
         else:
-            ok = bool(hit) and r["status"] == "answered" and bool(cited); why = "retrieval miss / not cited / abstained"
+            ok = bool(hit) and r["status"] == "answered" and bool(cited) and not extra; why = "retrieval miss / not cited / abstained / cited an unrelated article"
         rows.append({"id": c["id"], "type": c["type"], "mode": a.mode, "model": r["model"], "retrieved": hit, "cited": cited,
                      "status": r["status"], "coverage": r["coverage"], "latency_ms": round(ms, 1), "passed": ok,
                      "failure_reason": "" if ok else why})

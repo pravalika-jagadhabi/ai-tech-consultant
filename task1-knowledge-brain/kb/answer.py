@@ -30,25 +30,27 @@ def sanitize(hits: list[dict]) -> list[dict]:
     return hits
 
 
-def _extractive(question: str, hits: list[dict]) -> str:
-    """Offline fallback: return the best-matching sentences verbatim. Honest, never invents."""
+def _extractive(question: str, hits: list[dict]) -> tuple[str, list[int]]:
+    """Offline fallback: pick the best-matching lines verbatim, show them in the article's own order, and report which
+    retrieved chunks actually contributed (only those get cited). The top hit may contribute on 1 matching term; other
+    hits need 2, so a neighbouring article that shares one generic word is not cited."""
     from .embed import content_terms, _stem
     q = {_stem(t) for t in content_terms(question)}
-    best: list[tuple[int, str]] = []
-    for h in hits[:3]:
-        body = h["text"].split("\n", 1)[-1]
-        for line in body.split("\n"):
+    cands: list[tuple[int, int, int, str]] = []          # (overlap, hit index, line position, text)
+    for hi, h in enumerate(hits[:3]):
+        for li, line in enumerate(h["text"].split("\n")[1:]):
             overlap = len(q & {_stem(t) for t in content_terms(line)})
-            if overlap:
-                best.append((overlap, line.strip()))
-    best.sort(key=lambda x: -x[0])
-    seen, lines = set(), []
-    for _, l in best:
-        if l not in seen:
-            seen.add(l); lines.append(l)
-        if len(lines) >= 4:
+            if overlap >= (1 if hi == 0 else min(2, len(q))):
+                cands.append((overlap, hi, li, line.strip()))
+    cands.sort(key=lambda c: -c[0])
+    chosen, seen = [], set()
+    for c in cands:
+        if c[3] not in seen:
+            seen.add(c[3]); chosen.append(c)
+        if len(chosen) >= 4:
             break
-    return "\n".join(lines)
+    chosen.sort(key=lambda c: (c[1], c[2]))               # document order, so steps stay in sequence
+    return "\n".join(c[3] for c in chosen), sorted({c[1] for c in chosen})
 
 
 def answer(question: str, retr: Retriever, llm: LLM, cfg: Settings, k: int | None = None, mode: str = "hybrid") -> dict:
@@ -77,7 +79,7 @@ def answer(question: str, retr: Retriever, llm: LLM, cfg: Settings, k: int | Non
             return {**base, "status": "error", "answer": f"Answer generation failed: {type(e).__name__}",
                     "needs_human": True, "confidence": "none", "latency_ms": int((time.perf_counter() - t0) * 1000)}
     else:
-        text = _extractive(question, hits)
+        text, used_idx = _extractive(question, hits)
         model = "offline-extractive"
         conf = "low"
         if not text:

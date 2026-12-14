@@ -11,6 +11,69 @@ Then open: Knowledge Brain `:8001` (chat + `/docs`), Inbox Agent `:3000`, Meetin
 
 Needs: Python 3.11+, Node 20+. First run installs dependencies.
 
+## Run it on Windows with PowerShell
+
+The repository also includes `run.sh`, but it is Bash-oriented and should be run from Git Bash or WSL:
+
+```bash
+./run.sh
+```
+
+For native Windows PowerShell, install the dependencies and start each service in a separate terminal.
+
+```powershell
+# From the repository root
+python -m pip install -r task1-knowledge-brain\requirements.txt `
+  -r task3-meeting-to-scope\requirements.txt pillow
+
+Set-Location task2-inbox-agent
+npm install --no-audit --no-fund
+Set-Location ..
+```
+
+Start the Knowledge Brain:
+
+```powershell
+Set-Location task1-knowledge-brain
+$env:KB_USE_FIXTURES="1"
+$env:KB_SITEMAP_URL="https://demo-help.example.com/sitemap.xml"
+$env:KB_DELAY_SECONDS="0"
+$env:KB_DB_PATH="C:\path\to\ai-tech-consultant\.run\kb.sqlite3"
+New-Item -ItemType Directory -Force -Path ..\.run | Out-Null
+python fixtures\make_fixtures.py
+python -m uvicorn main:app --port 8001
+```
+
+Start the Inbox Agent in another terminal:
+
+```powershell
+Set-Location task2-inbox-agent
+$env:PORT="3000"
+$env:KB_URL="http://localhost:8001"
+npx tsx src/server.ts
+```
+
+Start Meeting to Scope in another terminal:
+
+```powershell
+Set-Location task3-meeting-to-scope
+$env:KB_URL="http://localhost:8001"
+python -m uvicorn main:app --port 8002
+```
+
+After the Knowledge Brain starts, trigger and wait for demo fixture ingestion:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8001/ingestion/run"
+Invoke-RestMethod -Uri "http://localhost:8001/ingestion/status"
+```
+
+When `running` is `false` and `progress.done` equals `progress.total`, open:
+
+- Knowledge Brain: `http://localhost:8001` (`/docs`)
+- Inbox Agent: `http://localhost:3000`
+- Meeting to Scope: `http://localhost:8002`
+
 ## Use Claude and the real help center
 ```bash
 cp .env.example .env      # set ANTHROPIC_API_KEY; keep KB_PAGE_LIMIT=15 for the first crawl
